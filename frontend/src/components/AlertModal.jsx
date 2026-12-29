@@ -27,6 +27,31 @@ const HIGHWAY_HOTSPOTS = {
     { name: "Atal Tunnel (North Portal)", lat: 32.4110, lon: 77.1710 },
     { name: "Batal – Kunzum Pass", lat: 32.3620, lon: 77.6180 },
   ],
+  "NH-7": [
+    { name: "Totaghati Slide Zone", lat: 30.0880, lon: 78.5450 },
+    { name: "Srinagar Garhwal (Sirobagad)", lat: 30.2224, lon: 78.7834 },
+    { name: "Pipalkoti – Pagalnala", lat: 30.4310, lon: 79.4290 },
+    { name: "Joshimath (Helang)", lat: 30.5506, lon: 79.5660 },
+  ],
+  "NH-109": [
+    { name: "Nainital (Balia Nala)", lat: 29.3803, lon: 79.4636 },
+    { name: "Kwarab Bridge Slide Zone", lat: 29.5280, lon: 79.6150 },
+  ],
+  "NH-44": [
+    { name: "Ramban (Mehar – Cafeteria Morh)", lat: 33.2464, lon: 75.2435 },
+    { name: "Panthyal – Sherbibi Slide Zone", lat: 33.3180, lon: 75.2110 },
+    { name: "Banihal – Qazigund Tunnel", lat: 33.4390, lon: 75.1950 },
+  ],
+  "NH-1": [
+    { name: "Zoji La Pass (Captain Morh)", lat: 34.2820, lon: 75.4710 },
+    { name: "Sonamarg", lat: 34.3030, lon: 75.2930 },
+    { name: "Lamayuru – Fotu La", lat: 34.2820, lon: 76.7740 },
+  ],
+  "NH-10": [
+    { name: "Kalijhora – Likhubir Slide Zone", lat: 26.9350, lon: 88.4480 },
+    { name: "Teesta Bazar (29th Mile)", lat: 27.0580, lon: 88.4260 },
+    { name: "Melli – Rangpo (Sikkim Border)", lat: 27.1760, lon: 88.5320 },
+  ],
 };
 
 export default function AlertModal({ isOpen, onClose, activeDisruptions = [], onAlertsChanged }) {
@@ -54,7 +79,7 @@ export default function AlertModal({ isOpen, onClose, activeDisruptions = [], on
       sessionStorage.setItem("himsense_admin_key", adminKey.trim());
       setIsUnlocked(true);
     } catch {
-      setAuthError("Invalid authority passcode. Access restricted to BRO / HP Police / SDMA.");
+      setAuthError("Invalid authority passcode. Access restricted to BRO / State Police / SDMA.");
     } finally {
       setVerifying(false);
     }
@@ -128,7 +153,7 @@ export default function AlertModal({ isOpen, onClose, activeDisruptions = [], on
             <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs text-slate-600 flex items-start gap-2.5">
               <Lock className="w-4 h-4 text-[#13294B] shrink-0 mt-0.5" />
               <p>
-                Publishing or clearing live Himachal roadblock alerts is restricted to verified highway safety agencies.
+                Publishing or clearing live Himalayan roadblock alerts is restricted to verified highway safety agencies.
               </p>
             </div>
 
@@ -259,7 +284,7 @@ export default function AlertModal({ isOpen, onClose, activeDisruptions = [], on
                   <textarea
                     rows={3}
                     required
-                    placeholder="e.g., Single-lane clearance active near Nigulsari; expect 30 min delay."
+                    placeholder="e.g., Shooting stones reported near Ramban Mehar; single-lane traffic active."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     className="w-full border border-slate-300 rounded-lg px-3 py-2"
@@ -280,7 +305,7 @@ export default function AlertModal({ isOpen, onClose, activeDisruptions = [], on
               <div className="space-y-2.5 max-h-72 overflow-y-auto pr-1">
                 {activeDisruptions.length === 0 ? (
                   <p className="text-xs text-slate-500 text-center py-6">
-                    No active road disruptions across Himachal highways.
+                    No active road disruptions on this corridor.
                   </p>
                 ) : (
                   activeDisruptions.map((d) => (

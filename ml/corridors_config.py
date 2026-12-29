@@ -1,5 +1,7 @@
 CORRIDORS = {
+    # ---------------- HIMACHAL PRADESH ----------------
     "NH-3": {
+        "region": "Himachal Pradesh",
         "name": "NH-3 (Shimla – Manali)",
         "origin": "Shimla",
         "destination": "Manali",
@@ -20,6 +22,7 @@ CORRIDORS = {
         ],
     },
     "NH-5": {
+        "region": "Himachal Pradesh",
         "name": "NH-5 (Parwanoo – Shimla – Kinnaur)",
         "origin": "Parwanoo",
         "destination": "Reckong Peo",
@@ -37,6 +40,7 @@ CORRIDORS = {
         ],
     },
     "NH-154": {
+        "region": "Himachal Pradesh",
         "name": "NH-154 (Pathankot – Dharamshala – Mandi)",
         "origin": "Pathankot",
         "destination": "Mandi",
@@ -54,6 +58,7 @@ CORRIDORS = {
         ],
     },
     "NH-154A": {
+        "region": "Himachal Pradesh",
         "name": "NH-154A (Chamba – Dalhousie – Bharmour)",
         "origin": "Dalhousie",
         "destination": "Bharmour",
@@ -68,6 +73,7 @@ CORRIDORS = {
         ],
     },
     "NH-505": {
+        "region": "Himachal Pradesh",
         "name": "NH-505 (Manali – Atal Tunnel – Kaza / Spiti)",
         "origin": "Manali",
         "destination": "Kaza",
@@ -80,6 +86,93 @@ CORRIDORS = {
             {"name": "Batal – Kunzum Pass", "lat": 32.3620, "lon": 77.6180, "slope_deg": 47.0, "hist_slides": 14},
             {"name": "Losar", "lat": 32.4400, "lon": 77.7520, "slope_deg": 35.0, "hist_slides": 6},
             {"name": "Kaza (Spiti Valley)", "lat": 32.2276, "lon": 78.0719, "slope_deg": 30.0, "hist_slides": 4},
+        ],
+    },
+
+    # ---------------- UTTARAKHAND ----------------
+    "NH-7": {
+        "region": "Uttarakhand",
+        "name": "NH-7 (Rishikesh – Rudraprayag – Joshimath)",
+        "origin": "Rishikesh",
+        "destination": "Joshimath",
+        "center": [30.2844, 78.9811],
+        "waypoints": [
+            {"name": "Rishikesh (Tapovan)", "lat": 30.1250, "lon": 78.3230, "slope_deg": 24.0, "hist_slides": 4},
+            {"name": "Byasi – Kaudiyala", "lat": 30.0720, "lon": 78.4890, "slope_deg": 38.0, "hist_slides": 9},
+            {"name": "Totaghati Slide Zone", "lat": 30.0880, "lon": 78.5450, "slope_deg": 45.0, "hist_slides": 15},
+            {"name": "Devprayag", "lat": 30.1460, "lon": 78.5990, "slope_deg": 36.0, "hist_slides": 8},
+            {"name": "Srinagar Garhwal (Sirobagad)", "lat": 30.2224, "lon": 78.7834, "slope_deg": 43.0, "hist_slides": 14},
+            {"name": "Rudraprayag", "lat": 30.2844, "lon": 78.9811, "slope_deg": 39.0, "hist_slides": 10},
+            {"name": "Karnaprayag – Nandaprayag", "lat": 30.2600, "lon": 79.2180, "slope_deg": 41.0, "hist_slides": 11},
+            {"name": "Pipalkoti – Pagalnala", "lat": 30.4310, "lon": 79.4290, "slope_deg": 46.0, "hist_slides": 16},
+            {"name": "Joshimath (Helang)", "lat": 30.5506, "lon": 79.5660, "slope_deg": 44.0, "hist_slides": 15},
+        ],
+    },
+    "NH-109": {
+        "region": "Uttarakhand",
+        "name": "NH-109 (Haldwani – Nainital – Almora)",
+        "origin": "Haldwani",
+        "destination": "Almora",
+        "center": [29.3919, 79.4542],
+        "waypoints": [
+            {"name": "Kathgodam (Foothills)", "lat": 29.2650, "lon": 79.5460, "slope_deg": 22.0, "hist_slides": 3},
+            {"name": "Jeolikote", "lat": 29.3440, "lon": 79.4820, "slope_deg": 35.0, "hist_slides": 7},
+            {"name": "Nainital (Balia Nala)", "lat": 29.3803, "lon": 79.4636, "slope_deg": 42.0, "hist_slides": 12},
+            {"name": "Bhowali – Kainchi Dham", "lat": 29.4210, "lon": 79.5120, "slope_deg": 36.0, "hist_slides": 8},
+            {"name": "Kwarab Bridge Slide Zone", "lat": 29.5280, "lon": 79.6150, "slope_deg": 44.0, "hist_slides": 13},
+            {"name": "Almora", "lat": 29.5892, "lon": 79.6467, "slope_deg": 31.0, "hist_slides": 5},
+        ],
+    },
+
+    # ---------------- JAMMU & KASHMIR / LADAKH ----------------
+    "NH-44": {
+        "region": "J&K & Ladakh",
+        "name": "NH-44 (Jammu – Ramban – Srinagar)",
+        "origin": "Jammu",
+        "destination": "Srinagar",
+        "center": [33.2464, 75.2435],
+        "waypoints": [
+            {"name": "Jammu (Nagrota)", "lat": 32.8020, "lon": 74.9120, "slope_deg": 20.0, "hist_slides": 2},
+            {"name": "Udhampur (Samroli)", "lat": 32.9160, "lon": 75.1416, "slope_deg": 33.0, "hist_slides": 7},
+            {"name": "Chenani – Nashri Tunnel", "lat": 33.0440, "lon": 75.2840, "slope_deg": 38.0, "hist_slides": 9},
+            {"name": "Ramban (Mehar – Cafeteria Morh)", "lat": 33.2464, "lon": 75.2435, "slope_deg": 47.0, "hist_slides": 19},
+            {"name": "Panthyal – Sherbibi Slide Zone", "lat": 33.3180, "lon": 75.2110, "slope_deg": 48.0, "hist_slides": 20},
+            {"name": "Banihal – Qazigund Tunnel", "lat": 33.4390, "lon": 75.1950, "slope_deg": 40.0, "hist_slides": 11},
+            {"name": "Anantnag – Pampore", "lat": 33.7311, "lon": 75.1487, "slope_deg": 18.0, "hist_slides": 2},
+            {"name": "Srinagar", "lat": 34.0837, "lon": 74.7973, "slope_deg": 15.0, "hist_slides": 1},
+        ],
+    },
+    "NH-1": {
+        "region": "J&K & Ladakh",
+        "name": "NH-1 (Srinagar – Zoji La – Kargil – Leh)",
+        "origin": "Srinagar",
+        "destination": "Leh",
+        "center": [34.2800, 76.1300],
+        "waypoints": [
+            {"name": "Ganderbal – Kangan", "lat": 34.2650, "lon": 74.9040, "slope_deg": 30.0, "hist_slides": 5},
+            {"name": "Sonamarg", "lat": 34.3030, "lon": 75.2930, "slope_deg": 39.0, "hist_slides": 10},
+            {"name": "Zoji La Pass (Captain Morh)", "lat": 34.2820, "lon": 75.4710, "slope_deg": 49.0, "hist_slides": 18},
+            {"name": "Drass", "lat": 34.4280, "lon": 75.7440, "slope_deg": 36.0, "hist_slides": 7},
+            {"name": "Kargil", "lat": 34.5539, "lon": 76.1349, "slope_deg": 34.0, "hist_slides": 6},
+            {"name": "Lamayuru – Fotu La", "lat": 34.2820, "lon": 76.7740, "slope_deg": 42.0, "hist_slides": 9},
+            {"name": "Leh", "lat": 34.1526, "lon": 77.5771, "slope_deg": 24.0, "hist_slides": 3},
+        ],
+    },
+
+    # ---------------- SIKKIM / NORTHEAST ----------------
+    "NH-10": {
+        "region": "Sikkim / NE",
+        "name": "NH-10 (Siliguri – Kalimpong – Gangtok)",
+        "origin": "Siliguri",
+        "destination": "Gangtok",
+        "center": [27.0800, 88.4800],
+        "waypoints": [
+            {"name": "Sevoke – Coronation Bridge", "lat": 26.8800, "lon": 88.4720, "slope_deg": 34.0, "hist_slides": 8},
+            {"name": "Kalijhora – Likhubir Slide Zone", "lat": 26.9350, "lon": 88.4480, "slope_deg": 46.0, "hist_slides": 17},
+            {"name": "Teesta Bazar (29th Mile)", "lat": 27.0580, "lon": 88.4260, "slope_deg": 44.0, "hist_slides": 15},
+            {"name": "Melli – Rangpo (Sikkim Border)", "lat": 27.1760, "lon": 88.5320, "slope_deg": 38.0, "hist_slides": 10},
+            {"name": "Singtam – Ranipool", "lat": 27.2340, "lon": 88.5010, "slope_deg": 36.0, "hist_slides": 9},
+            {"name": "Gangtok", "lat": 27.3389, "lon": 88.6065, "slope_deg": 33.0, "hist_slides": 7},
         ],
     },
 }
