@@ -9,6 +9,9 @@ import {
   LayoutGrid,
   Sparkles,
   CheckCircle2,
+  Thermometer,
+  Droplets,
+  Wind,
 } from "lucide-react";
 import { fetchCorridors, fetchRiskMap, fetchRouteRisk, fetchWeatherXAI } from "./api";
 import RiskMap from "./components/RiskMap";
@@ -340,37 +343,94 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 2: WEATHER OUTLOOK */}
+               {/* TAB 2: WEATHER OUTLOOK */}
         {activeTab === "weather" && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6">
-            <h3 className="text-base font-bold text-[#13294B] flex items-center gap-2">
-              <CloudRain className="w-5 h-5" /> Tomorrow's weather outlook
-            </h3>
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-[#13294B] flex items-center gap-2">
+                  <CloudRain className="w-5 h-5 text-sky-600" /> Tomorrow's weather outlook
+                </h3>
+                {weatherXai && (
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Midpoint: <strong>{weatherXai.location}</strong> • {weatherXai.tomorrow_forecast.date} ({weatherXai.source})
+                  </p>
+                )}
+              </div>
+              {weatherXai && (
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-[#13294B] border border-sky-200">
+                  {weatherXai.weather_risk_outlook}
+                </span>
+              )}
+            </div>
 
             {weatherXai ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4">
-                <div className="border border-slate-200 rounded-xl p-5 bg-slate-50/70">
-                  <p className="text-xs text-slate-500">
-                    {weatherXai.location} • {weatherXai.tomorrow_forecast.date} ({weatherXai.source})
-                  </p>
-                  <p className="text-xl font-bold text-[#13294B] mt-2">{weatherXai.weather_risk_outlook}</p>
-                  <p className="text-sm text-slate-700 mt-1.5">{weatherXai.travel_advisory}</p>
+              <>
+                {/* 4 Live Weather Metric Cards */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+                    <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                      <Thermometer className="w-4 h-4 text-orange-500" /> Max Temperature
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#13294B] mt-2">
+                      {weatherXai.tomorrow_forecast.temp_max_c}°C
+                    </p>
+                  </div>
+
+                  <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+                    <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                      <CloudRain className="w-4 h-4 text-sky-600" /> Expected Rainfall
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#13294B] mt-2">
+                      {weatherXai.tomorrow_forecast.rain_mm} mm
+                    </p>
+                  </div>
+
+                  <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+                    <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                      <Droplets className="w-4 h-4 text-blue-600" /> Rain Probability
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#13294B] mt-2">
+                      {weatherXai.tomorrow_forecast.precip_probability_pct}%
+                    </p>
+                  </div>
+
+                  <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
+                    <p className="text-xs text-slate-500 flex items-center gap-1.5">
+                      <Wind className="w-4 h-4 text-teal-600" /> Max Wind Speed
+                    </p>
+                    <p className="text-2xl font-extrabold text-[#13294B] mt-2">
+                      {weatherXai.tomorrow_forecast.wind_max_kmh} km/h
+                    </p>
+                  </div>
                 </div>
 
-                <div className="border border-slate-200 rounded-xl p-5">
-                  <p className="text-sm font-bold text-[#13294B]">Forecast explanation (XAI)</p>
-                  <ul className="mt-3 space-y-2 list-disc list-inside text-xs text-slate-700">
-                    {weatherXai.xai_explanation.map((line, i) => (
-                      <li key={i}>{line}</li>
-                    ))}
-                  </ul>
+                {/* Travel Advisory + XAI Explanation */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <div className="border border-slate-200 rounded-xl p-5 bg-slate-50/70">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Driving Advisory
+                    </p>
+                    <p className="text-xl font-bold text-[#13294B] mt-2">{weatherXai.weather_risk_outlook}</p>
+                    <p className="text-sm text-slate-700 mt-1.5">{weatherXai.travel_advisory}</p>
+                  </div>
+
+                  <div className="border border-slate-200 rounded-xl p-5">
+                    <p className="text-sm font-bold text-[#13294B]">Forecast explanation (XAI)</p>
+                    <ul className="mt-3 space-y-2 list-disc list-inside text-xs text-slate-700">
+                      {weatherXai.xai_explanation.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              </div>
+              </>
             ) : (
-              <p className="text-xs text-slate-500 mt-4">Loading tomorrow's weather explanation...</p>
+              <p className="text-xs text-slate-500">Loading tomorrow's weather explanation...</p>
             )}
           </div>
         )}
+
 
         {/* TAB 3: ROAD ALERTS */}
         {activeTab === "alerts" && (
