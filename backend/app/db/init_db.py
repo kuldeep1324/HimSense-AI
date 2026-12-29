@@ -64,30 +64,30 @@ def init_and_seed_db():
         );
     """)
 
-    print("3. Seeding Shimla-Manali (NH-3) corridor risk zones...")
-    nh3 = CORRIDORS["NH-3"]
-    for wp in nh3["waypoints"]:
-        # Baseline risk score from slope & historical slides (updated live by ML in Phase 4)
-        base_score = min(90, int(wp["slope_deg"] * 1.2 + wp["hist_slides"] * 2))
-        risk_level = "High" if base_score >= 70 else ("Moderate" if base_score >= 40 else "Low")
+    print("3. Seeding all Himachal Pradesh National Highway risk zones...")
+    for corridor_id, corridor_data in CORRIDORS.items():
+        for wp in corridor_data["waypoints"]:
+            base_score = min(90, int(wp["slope_deg"] * 1.2 + wp["hist_slides"] * 2))
+            risk_level = "High" if base_score >= 70 else ("Moderate" if base_score >= 40 else "Low")
 
-        cur.execute("""
-            INSERT INTO risk_zones (
-                corridor, location_name, geom, lat, lon, slope_deg, historical_slides, risk_score, risk_level
-            )
-            VALUES (
-                %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s, %s, %s, %s, %s, %s
-            )
-            ON CONFLICT (corridor, location_name) DO UPDATE SET
-                slope_deg = EXCLUDED.slope_deg,
-                historical_slides = EXCLUDED.historical_slides,
-                risk_score = EXCLUDED.risk_score,
-                risk_level = EXCLUDED.risk_level,
-                updated_at = CURRENT_TIMESTAMP;
-        """, (
-            "NH-3", wp["name"], wp["lon"], wp["lat"],
-            wp["lat"], wp["lon"], wp["slope_deg"], wp["hist_slides"], base_score, risk_level
-        ))
+            cur.execute("""
+                INSERT INTO risk_zones (
+                    corridor, location_name, geom, lat, lon, slope_deg, historical_slides, risk_score, risk_level
+                )
+                VALUES (
+                    %s, %s, ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s, %s, %s, %s, %s, %s
+                )
+                ON CONFLICT (corridor, location_name) DO UPDATE SET
+                    slope_deg = EXCLUDED.slope_deg,
+                    historical_slides = EXCLUDED.historical_slides,
+                    risk_score = EXCLUDED.risk_score,
+                    risk_level = EXCLUDED.risk_level,
+                    updated_at = CURRENT_TIMESTAMP;
+            """, (
+                corridor_id, wp["name"], wp["lon"], wp["lat"],
+                wp["lat"], wp["lon"], wp["slope_deg"], wp["hist_slides"], base_score, risk_level
+            ))
+
 
     print("4. Seeding sample road disruptions & travel advisories...")
     cur.execute("SELECT COUNT(*) AS cnt FROM road_disruptions;")
