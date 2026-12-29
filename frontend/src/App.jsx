@@ -12,14 +12,18 @@ import {
   Thermometer,
   Droplets,
   Wind,
+  MapPin,
 } from "lucide-react";
 import { fetchCorridors, fetchRiskMap, fetchRouteRisk, fetchWeatherXAI } from "./api";
 import RiskMap from "./components/RiskMap";
 import AlertModal from "./components/AlertModal";
 
+const REGIONS = ["Himachal Pradesh", "Uttarakhand", "J&K & Ladakh", "Sikkim / NE"];
+
 export default function App() {
   const [activeTab, setActiveTab] = useState("overview");
   const [corridors, setCorridors] = useState([]);
+  const [selectedRegion, setSelectedRegion] = useState("Himachal Pradesh");
   const [selectedCorridor, setSelectedCorridor] = useState("NH-3");
   const [fromInput, setFromInput] = useState("Shimla");
   const [toInput, setToInput] = useState("Manali");
@@ -57,7 +61,9 @@ export default function App() {
         setWeatherXai(weather);
       }
     } catch (err) {
-      const msg = err?.response?.data?.detail || "Could not connect to FastAPI backend on http://127.0.0.1:8000.";
+      const msg =
+        err?.response?.data?.detail ||
+        "Could not connect to FastAPI backend on http://127.0.0.1:8000.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -69,7 +75,16 @@ export default function App() {
     loadRoute({ origin: "Shimla", destination: "Manali", corridor: "NH-3" });
   }, []);
 
+  const handleSelectRegion = (region) => {
+    setSelectedRegion(region);
+    const firstInRegion = corridors.find((c) => c.region === region);
+    if (firstInRegion) {
+      handleSelectHighway(firstInRegion);
+    }
+  };
+
   const handleSelectHighway = (hw) => {
+    setSelectedRegion(hw.region || selectedRegion);
     setSelectedCorridor(hw.id);
     setFromInput(hw.origin);
     setToInput(hw.destination);
@@ -87,6 +102,8 @@ export default function App() {
     fetchRiskMap(selectedCorridor || "ALL").then(setMapData).catch(() => {});
   };
 
+  const visibleCorridors = corridors.filter((c) => c.region === selectedRegion);
+
   const riskBadge = (level) => {
     if (level === "High") return "bg-red-50 text-red-700 border-red-200";
     if (level === "Moderate") return "bg-amber-50 text-amber-700 border-amber-200";
@@ -103,7 +120,7 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-lg font-bold text-[#13294B] leading-tight">HimSense AI</h1>
-            <p className="text-xs text-slate-500">Himachal Pradesh real-time road safety dashboard</p>
+            <p className="text-xs text-slate-500">Pan-Himalayan real-time road safety dashboard</p>
           </div>
         </div>
 
@@ -149,18 +166,20 @@ export default function App() {
 
       {/* Main Content Container */}
       <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
-        {/* Route Banner + Himachal Highway Selector + Custom From -> To Search */}
-        <section className="bg-[#13294B] text-white rounded-2xl p-6 shadow-sm space-y-5">
+        {/* Pan-Himalayan Route Banner + State Tabs + Custom From -> To Search */}
+        <section className="bg-[#13294B] text-white rounded-2xl p-6 shadow-sm space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-[11px] uppercase tracking-widest text-amber-300 font-semibold">
-                {selectedCorridor ? `National Highway ${selectedCorridor}` : "Custom Himachal Route"}
+                {selectedCorridor
+                  ? `${selectedRegion} • National Highway ${selectedCorridor}`
+                  : "Custom Himalayan Route"}
               </p>
               <h2 className="text-2xl sm:text-3xl font-bold mt-1">
                 {routeData ? `${routeData.origin} → ${routeData.destination}` : `${fromInput} → ${toInput}`}
               </h2>
               <p className="text-xs text-slate-300 mt-1">
-                Live AI landslide risk scoring, real-time alternate routing & explainable travel advisories
+                Live AI landslide risk scoring, real-time alternate routing & explainable travel advisories across the Himalayas
               </p>
             </div>
 
@@ -170,7 +189,7 @@ export default function App() {
                 type="text"
                 value={fromInput}
                 onChange={(e) => setFromInput(e.target.value)}
-                placeholder="From (e.g., Kasol)"
+                placeholder="From (e.g., Jammu)"
                 className="bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-300 focus:outline-none focus:bg-white/15 w-36"
               />
               <span className="text-amber-300 font-bold text-xs">→</span>
@@ -178,7 +197,7 @@ export default function App() {
                 type="text"
                 value={toInput}
                 onChange={(e) => setToInput(e.target.value)}
-                placeholder="To (e.g., Dharamshala)"
+                placeholder="To (e.g., Srinagar)"
                 className="bg-white/10 border border-white/20 rounded-lg px-3 py-2 text-xs text-white placeholder-slate-300 focus:outline-none focus:bg-white/15 w-36"
               />
               <button
@@ -191,23 +210,44 @@ export default function App() {
             </form>
           </div>
 
-          {/* Quick-Select Himachal National Highway Pills */}
+          {/* Region Tabs + Filtered National Highway Pills */}
           {corridors.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/15">
-              <span className="text-[11px] text-slate-300 mr-1">Major HP Highways:</span>
-              {corridors.map((hw) => (
-                <button
-                  key={hw.id}
-                  onClick={() => handleSelectHighway(hw)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
-                    selectedCorridor === hw.id
-                      ? "bg-white text-[#13294B]"
-                      : "bg-white/10 text-slate-200 hover:bg-white/20"
-                  }`}
-                >
-                  {hw.id}: {hw.origin}–{hw.destination}
-                </button>
-              ))}
+            <div className="pt-3 border-t border-white/15 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] text-slate-300 flex items-center gap-1 mr-1">
+                  <MapPin className="w-3.5 h-3.5 text-amber-300" /> Region:
+                </span>
+                {REGIONS.map((region) => (
+                  <button
+                    key={region}
+                    onClick={() => handleSelectRegion(region)}
+                    className={`px-3 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                      selectedRegion === region
+                        ? "bg-amber-400 text-[#13294B]"
+                        : "bg-white/10 text-slate-200 hover:bg-white/20"
+                    }`}
+                  >
+                    {region}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[11px] text-slate-300 mr-1">Highways:</span>
+                {visibleCorridors.map((hw) => (
+                  <button
+                    key={hw.id}
+                    onClick={() => handleSelectHighway(hw)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+                      selectedCorridor === hw.id
+                        ? "bg-white text-[#13294B]"
+                        : "bg-white/10 text-slate-200 hover:bg-white/20"
+                    }`}
+                  >
+                    {hw.id}: {hw.origin}–{hw.destination}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </section>
@@ -343,7 +383,7 @@ export default function App() {
           </div>
         )}
 
-               {/* TAB 2: WEATHER OUTLOOK */}
+        {/* TAB 2: WEATHER OUTLOOK */}
         {activeTab === "weather" && (
           <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -366,7 +406,6 @@ export default function App() {
 
             {weatherXai ? (
               <>
-                {/* 4 Live Weather Metric Cards */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/70">
                     <p className="text-xs text-slate-500 flex items-center gap-1.5">
@@ -405,7 +444,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Travel Advisory + XAI Explanation */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                   <div className="border border-slate-200 rounded-xl p-5 bg-slate-50/70">
                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -430,7 +468,6 @@ export default function App() {
             )}
           </div>
         )}
-
 
         {/* TAB 3: ROAD ALERTS */}
         {activeTab === "alerts" && (
