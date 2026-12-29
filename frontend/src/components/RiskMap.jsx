@@ -1,17 +1,54 @@
-import { MapContainer, TileLayer, CircleMarker, Polyline, Popup } from "react-leaflet";
+import { useEffect, useRef } from "react";
+import { LocateFixed } from "lucide-react";
+import { MapContainer, TileLayer, CircleMarker, Polyline, Popup, useMap } from "react-leaflet";
+
+const CORRIDOR_BOUNDS = [[31.10, 76.92], [32.25, 77.20]];
+const FIT_OPTIONS = { padding: [26, 26], maxZoom: 12, animate: false };
+
+function RouteFraming({ points }) {
+  const map = useMap();
+  const fittedRoute = useRef(false);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ debounceMoveend: true }));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+
+  useEffect(() => {
+    if (points.length && !fittedRoute.current) {
+      map.fitBounds(points, FIT_OPTIONS);
+      fittedRoute.current = true;
+    }
+  }, [map, points]);
+
+  return (
+    <button
+      type="button"
+      className="button map-reset"
+      onClick={() => map.fitBounds(points.length ? points : CORRIDOR_BOUNDS, FIT_OPTIONS)}
+    >
+      <LocateFixed size={15} aria-hidden="true" /> Fit route
+    </button>
+  );
+}
 
 const getRiskColor = (level) => {
-  if (level === "High") return "#ef4444";     // Red
-  if (level === "Moderate") return "#f59e0b"; // Amber
-  return "#22c55e";                           // Green
+  if (level === "High") return "#bf423b";
+  if (level === "Moderate") return "#b87016";
+  return "#23805c";
 };
 
 export default function RiskMap({ segments = [], disruptions = [], routePolyline = [], onSelectSegment }) {
-  const center = [31.6712, 77.0603]; // Pandoh Dam (NH-3 Midpoint)
+  const routePoints = [
+    ...routePolyline,
+    ...segments.map(({ location }) => [location.lat, location.lon]),
+  ];
 
   return (
-    <div className="h-full w-full rounded-xl overflow-hidden border border-slate-700 shadow-lg">
-      <MapContainer center={center} zoom={9} className="h-full w-full z-0">
+    <div className="risk-map">
+      <MapContainer bounds={CORRIDOR_BOUNDS} boundsOptions={FIT_OPTIONS} minZoom={6} className="h-full w-full z-0">
+        <RouteFraming points={routePoints} />
         <TileLayer
           attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
           url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -19,7 +56,7 @@ export default function RiskMap({ segments = [], disruptions = [], routePolyline
 
         {/* NH-3 Highway Route Polyline */}
         {routePolyline.length > 0 && (
-          <Polyline positions={routePolyline} pathOptions={{ color: "#38bdf8", weight: 4, opacity: 0.85 }} />
+          <Polyline positions={routePolyline} pathOptions={{ color: "#174e82", weight: 4, opacity: 0.9 }} />
         )}
 
         {/* ML-Scored Risk Checkpoints */}
@@ -29,8 +66,8 @@ export default function RiskMap({ segments = [], disruptions = [], routePolyline
             <CircleMarker
               key={idx}
               center={[seg.location.lat, seg.location.lon]}
-              radius={seg.risk_level === "High" ? 11 : 8}
-              pathOptions={{ color, fillColor: color, fillOpacity: 0.75, weight: 2 }}
+              radius={seg.risk_level === "High" ? 9 : 7}
+              pathOptions={{ color: "#ffffff", fillColor: color, fillOpacity: 0.95, weight: 2 }}
               eventHandlers={{ click: () => onSelectSegment(seg) }}
             >
               <Popup>
@@ -40,9 +77,6 @@ export default function RiskMap({ segments = [], disruptions = [], routePolyline
                     Risk Score: <strong>{seg.risk_score}/100 ({seg.risk_level})</strong>
                   </p>
                   <p className="text-xs text-slate-600">{seg.advisory}</p>
-                  <p className="text-[11px] text-blue-600 mt-1 font-medium">
-                    Click marker to view SHAP XAI in sidebar
-                  </p>
                 </div>
               </Popup>
             </CircleMarker>
@@ -54,8 +88,8 @@ export default function RiskMap({ segments = [], disruptions = [], routePolyline
           <CircleMarker
             key={`dis-${d.id}`}
             center={[d.lat, d.lon]}
-            radius={7}
-            pathOptions={{ color: "#ffffff", fillColor: "#a855f7", fillOpacity: 0.9, weight: 2 }}
+            radius={5}
+            pathOptions={{ color: "#ffffff", fillColor: "#7954a4", fillOpacity: 0.9, weight: 2 }}
           >
             <Popup>
               <div className="text-slate-900 min-w-[180px]">
