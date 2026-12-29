@@ -1,26 +1,57 @@
 import axios from "axios";
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";
 
-export const api = axios.create({
-  baseURL: API_BASE,
-  timeout: 15000,
-});
+export const fetchCorridors = async () => {
+  const { data } = await axios.get(`${API_BASE}/corridors`);
+  return data.corridors;
+};
 
-export const fetchRiskMap = (corridor = "NH-3") =>
-  api.get(`/risk-map?corridor=${corridor}`).then((res) => res.data);
+export const fetchRiskMap = async (corridor = "NH-3") => {
+  const { data } = await axios.get(`${API_BASE}/risk-map`, {
+    params: { corridor },
+  });
+  return data;
+};
 
-export const fetchRouteRisk = (origin = "Shimla", destination = "Manali", simulateMonsoon = false) =>
-  api
-    .post("/route-risk", {
-      origin,
-      destination,
-      simulate_monsoon: simulateMonsoon,
-    })
-    .then((res) => res.data);
+export const fetchRouteRisk = async ({ origin, destination, corridor = null }) => {
+  const { data } = await axios.post(`${API_BASE}/route-risk`, {
+    origin,
+    destination,
+    corridor,
+    simulate_monsoon: false,
+  });
+  return data;
+};
 
-export const fetchWeatherXAI = () =>
-  api.get("/weather-xai").then((res) => res.data);
+export const fetchWeatherXAI = async (lat, lon, locationName) => {
+  const { data } = await axios.get(`${API_BASE}/weather-xai`, {
+    params: { lat, lon, location_name: locationName },
+  });
+  return data;
+};
 
-export const createAlert = (payload) =>
-  api.post("/alerts", payload).then((res) => res.data);
+export const verifyAdminKey = async (adminKey) => {
+  const { data } = await axios.post(
+    `${API_BASE}/admin/verify`,
+    {},
+    { headers: { "X-Admin-Key": adminKey } }
+  );
+  return data;
+};
+
+export const createAlert = async (payload, adminKey) => {
+  const { data } = await axios.post(`${API_BASE}/alerts`, payload, {
+    headers: { "X-Admin-Key": adminKey },
+  });
+  return data;
+};
+
+export const resolveAlert = async (alertId, adminKey) => {
+  const { data } = await axios.patch(
+    `${API_BASE}/alerts/${alertId}/resolve`,
+    {},
+    { headers: { "X-Admin-Key": adminKey } }
+  );
+  return data;
+};

@@ -1,8 +1,25 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-html, body, #root {
-  height: 100%;
-  margin: 0;
-  padding: 0;
+:root {
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  color: #142641;
+  background: #f3f5f8;
+  font-synthesis: none;
+  --ink: #142641;
+  --muted: #536279;
+  --primary: #173b65;
+  --line: #dbe2eb;
+  --surface: #fff;
+  --low: #23805c;
+  --moderate: #b87016;
+  --high: #bf423b;
+  --disruption: #7954a4;
+}
+
+body { margin: 0; min-width: 280px; }
+
+button:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
 }
