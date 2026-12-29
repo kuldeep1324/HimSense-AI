@@ -1,8 +1,9 @@
 import math
 import requests
 
-# Instant lookup for major Himachal towns (avoids Nominatim latency/rate limits)
-HP_PLACES = {
+# Instant lookup for major Pan-Himalayan towns across HP, Uttarakhand, J&K, Ladakh & Sikkim/NE
+HIMALAYAN_PLACES = {
+    # Himachal Pradesh
     "shimla": (31.1048, 77.1734, "Shimla"),
     "manali": (32.2396, 77.1887, "Manali"),
     "mandi": (31.7087, 76.9320, "Mandi"),
@@ -31,20 +32,57 @@ HP_PLACES = {
     "sundernagar": (31.5300, 76.8889, "Sundernagar"),
     "pathankot": (32.2733, 75.6522, "Pathankot"),
     "chandigarh": (30.7333, 76.7794, "Chandigarh"),
+    # Uttarakhand
+    "rishikesh": (30.1033, 78.2948, "Rishikesh"),
+    "dehradun": (30.3165, 78.0322, "Dehradun"),
+    "mussoorie": (30.4598, 78.0644, "Mussoorie"),
+    "haridwar": (29.9457, 78.1642, "Haridwar"),
+    "devprayag": (30.1460, 78.5990, "Devprayag"),
+    "rudraprayag": (30.2844, 78.9811, "Rudraprayag"),
+    "joshimath": (30.5506, 79.5660, "Joshimath"),
+    "badrinath": (30.7433, 79.4938, "Badrinath"),
+    "kedarnath": (30.7346, 79.0669, "Kedarnath"),
+    "uttarkashi": (30.7268, 78.4354, "Uttarkashi"),
+    "nainital": (29.3803, 79.4636, "Nainital"),
+    "haldwani": (29.2183, 79.5130, "Haldwani"),
+    "almora": (29.5892, 79.6467, "Almora"),
+    "pithoragarh": (29.5829, 80.2182, "Pithoragarh"),
+    # Jammu & Kashmir / Ladakh
+    "jammu": (32.7266, 74.8570, "Jammu"),
+    "katra": (32.9915, 74.9318, "Katra"),
+    "udhampur": (32.9160, 75.1416, "Udhampur"),
+    "ramban": (33.2464, 75.2435, "Ramban"),
+    "banihal": (33.4390, 75.1950, "Banihal"),
+    "srinagar": (34.0837, 74.7973, "Srinagar"),
+    "gulmarg": (34.0484, 74.3805, "Gulmarg"),
+    "pahalgam": (34.0161, 75.3150, "Pahalgam"),
+    "sonamarg": (34.3030, 75.2930, "Sonamarg"),
+    "kargil": (34.5539, 76.1349, "Kargil"),
+    "leh": (34.1526, 77.5771, "Leh"),
+    "nubra": (34.6863, 77.5673, "Nubra Valley"),
+    # Sikkim / Darjeeling / NE
+    "siliguri": (26.7271, 88.3953, "Siliguri"),
+    "gangtok": (27.3389, 88.6065, "Gangtok"),
+    "darjeeling": (27.0410, 88.2663, "Darjeeling"),
+    "kalimpong": (27.0594, 88.4695, "Kalimpong"),
+    "lachen": (27.7280, 88.5560, "Lachen"),
+    "lachung": (27.6890, 88.7430, "Lachung"),
+    "shillong": (25.5788, 91.8933, "Shillong"),
+    "tawang": (27.5861, 91.8594, "Tawang"),
 }
 
 
 def geocode_himachal_place(query: str):
-    """Resolve any Himachal place name to (lat, lon, display_name)."""
+    """Resolve any Indian Himalayan place name to (lat, lon, display_name)."""
     key = query.strip().lower()
-    if key in HP_PLACES:
-        return HP_PLACES[key]
+    if key in HIMALAYAN_PLACES:
+        return HIMALAYAN_PLACES[key]
 
     try:
         resp = requests.get(
             "https://nominatim.openstreetmap.org/search",
             params={
-                "q": f"{query.strip()}, Himachal Pradesh, India",
+                "q": f"{query.strip()}, India",
                 "format": "json",
                 "limit": 1,
             },
@@ -113,7 +151,6 @@ def get_batch_elevation_and_slope(points: list):
         lats.extend([lat, lat + delta, lat, lat])
         lons.extend([lon, lon, lon + delta, lon])
 
-    # Open-Meteo Elevation accepts comma-separated coordinates
     try:
         lat_str = ",".join(f"{x:.4f}" for x in lats)
         lon_str = ",".join(f"{x:.4f}" for x in lons)
@@ -130,7 +167,6 @@ def get_batch_elevation_and_slope(points: list):
                 dz_dy = (n_pt - c) / 111.0
                 dz_dx = (e_pt - c) / (111.0 * max(0.2, math.cos(math.radians(lat))))
                 slope_deg = round(math.degrees(math.atan(math.sqrt(dz_dx**2 + dz_dy**2))), 1)
-                # Mountain highways sit on cut slopes; clamp realistic floor/ceiling
                 slope_deg = max(8.0, min(55.0, slope_deg))
                 results.append((round(float(c), 1), slope_deg))
             else:

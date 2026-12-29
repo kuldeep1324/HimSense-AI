@@ -47,11 +47,12 @@ class AlertCreateRequest(BaseModel):
 
 @router.get("/corridors")
 def list_corridors():
-    """Returns all 5 pre-configured Himachal Pradesh National Highways."""
+    """Returns all pre-configured Himachal Pradesh National Highways grouped by region."""
     return {
         "corridors": [
             {
                 "id": cid,
+                "region": data.get("region", "Himachal Pradesh"),
                 "name": data["name"],
                 "origin": data["origin"],
                 "destination": data["destination"],
